@@ -65,4 +65,3 @@ La instalación Android y cada origen/perfil de Chrome tienen historiales indepe
 
 ## Equipo y distribución
 Equipo: Ronny Severiche Mariaca (RSM), Sofia Cuellar Roca (SCR) y Jorge Daniel Gutierrez Espana (JDGE). Para ensayar, abrir `GUIA_DEFENSA.txt`; para una tutoría con IA, usar `PROMPT_IA.txt`.
-

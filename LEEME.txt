@@ -1,0 +1,76 @@
+FRIOTRACK — MANUAL DEL EQUIPO
+Programación Móvil II · Grupo B · Univalle
+
+Equipo: Ronny Severiche Mariaca (RSM), Sofia Cuellar Roca (SCR) y Jorge Daniel Gutierrez Espana (JDGE).
+
+PRIMER RECORRIDO
+FrioLog Bolivia almacena alimentos refrigerados. Al recibir un lote, un operario lee su termómetro, anota el valor y compara con el rango del producto. FrioTrack guarda la inspección en el equipo, clasifica la desviación y permite dejar constancia de la medida adoptada.
+
+1. Inicio. Observa total, conformes, pendientes y resueltas. El porcentaje corresponde a conformes desde el origen dividido entre todos los registros. Con cero registros muestra 0 %. La lista inferior presenta los tres controles más recientes.
+2. Nueva inspección. Introduce lote, alimento, categoría, temperatura y operario. Usa observaciones para describir el control. Prueba con lote DEMO-01, leche, lácteos, 8 °C y operario Turno A. Antes de guardar verás “Incidencia pendiente”. FrioTrack toma la hora del control al abrir el formulario. La lectura física la haces tú.
+3. Ubicación. “Obtener ubicación actual” solicita acceso una sola vez por pulsación. Si Chrome pregunta, decide si compartirla. En Android puedes aceptar el acceso durante el uso. Si el equipo no obtiene posición, lee el mensaje, reintenta o guarda sin coordenadas. En Android revisa también el servicio de ubicación en Ajustes. En Chrome abre los permisos del sitio y usa localhost o HTTPS.
+4. Historial. Busca DEMO-01, Leche o Turno A. Combina búsqueda con categoría y estado. Vuelve a “Todas las categorías” y “Todos los estados” para quitar filtros. Toca la tarjeta para abrir el detalle.
+5. Detalle. Comprueba lectura, rango, fecha, observaciones y coordenadas. Para el ejemplo, describe la medida realmente adoptada en la práctica simulada, por ejemplo “Lote trasladado a cámara de respaldo”. Pulsa Resolver incidencia y confirma. Ahora aparece la fecha de resolución y se mantienen los 8 °C originales.
+6. Información. Consulta rangos, reglas, tecnologías, institución y versión. Los límites son académicos y pertenecen al negocio ficticio.
+
+INSTALAR O DESARROLLAR
+Para instalar el APK generado, copia app-release.apk al teléfono y ábrelo en Archivos. Si Android lo solicita, habilita temporalmente “Instalar aplicaciones desconocidas” para esa aplicación y desactívalo al terminar. También puedes conectar un dispositivo autorizado y ejecutar:
+  adb install -r build/app/outputs/flutter-apk/app-release.apk
+Acepta permisos de ubicación únicamente al probar la función. Cierra la app y ábrela otra vez para comprobar el historial.
+
+Si recibiste la carpeta o el ZIP del equipo, abre en VS Code la carpeta que contiene pubspec.yaml. Cuando exista un repositorio publicado puedes obtenerlo con los siguientes comandos, sustituyendo URL_DEL_REPOSITORIO por la dirección real:
+  git clone URL_DEL_REPOSITORIO friotrack
+  cd friotrack
+  code .
+Instala las extensiones Flutter y Dart de VS Code. En Terminal ejecuta:
+  flutter doctor -v
+  flutter pub get
+  flutter devices
+  flutter run -d chrome --web-port=7350
+Para Android enciende el emulador o conecta el teléfono desbloqueado, habilita depuración USB y acepta la autorización del equipo. Sustituye ID_ANDROID en:
+  flutter run -d ID_ANDROID
+Usa r para recargar durante el desarrollo y q para terminar. Para probar persistencia en web, recarga la página en el mismo perfil y origen. Para repetir entre sesiones usa un perfil persistente y el mismo puerto. Los perfiles temporales creados por flutter run pueden aislar los datos. Para servir la compilación web local con Python:
+  flutter build web --no-web-resources-cdn
+  python -m http.server 7350 --bind 127.0.0.1 --directory build/web
+Abre http://localhost:7350 en tu Chrome habitual. Para el APK ejecuta flutter build apk --release. La primera compilación necesita acceso a repositorios y puede demorar varios minutos.
+
+CÓMO VIAJAN LOS DATOS
+Modelo es el registro y sus reglas. Vista son los campos, las tarjetas y los botones. ViewModel coordina qué hacer con los datos. El repositorio traduce una lista de inspecciones a un texto JSON y la guarda en SharedPreferences bajo friotrack_inspecciones_v1. En Chrome usa almacenamiento del sitio. Cada plataforma conserva su propio historial.
+main.dart proporciona un InspeccionViewModel para todo el árbol. context.read se usa para realizar una acción; context.watch suscribe una vista a cambios. notifyListeners pide reconstruir las vistas suscritas.
+Un Future representa un resultado disponible más adelante. Un método async puede usar await para esperar la ubicación o el guardado sin bloquear la interacción normal. La operación cambiaría la lista solo después de que el repositorio confirme la escritura. Un error al cargar bloquea la edición y habilita Reintentar lectura.
+Al resolver se crea una copia de la inspección con la misma identidad, lectura y fecha de control. Se cambia el estado y se añaden acción y fecha de resolución.
+
+DÓNDE HACER CAMBIOS
+• lib/models/categoria_alimento.dart. CategoriaAlimento define el límite inferior y superior. Para cambiar el máximo de lácteos, edita lacteos y ejecuta las pruebas de límites. Para una categoría nueva agrega un valor con clave estable, etiqueta y dos límites. El selector, la ayuda y el filtro recorren values. Conserva las claves de categorías ya almacenadas. Los estados históricos se leen del JSON.
+• lib/utils/reglas_termicas.dart. clasificar compara ambos extremos. validarTexto rechaza espacios. validarTemperatura aplica los límites de captura y leerTemperatura normaliza la coma. Actualiza la ayuda de Información y las pruebas cuando cambie una regla.
+• lib/models/inspeccion_termica.dart. registrar construye el registro y valida los datos aunque la llamada venga de otra pantalla. resolver aplica RN-03. toJson y fromJson conservan campos y fechas.
+• lib/repositories/inspeccion_repository.dart. cargar y guardar son el límite de almacenamiento. En test/repositorio_test.dart se usa una memoria de prueba para probar la recuperación sin escribir datos reales.
+• lib/services/ubicacion_service.dart. obtener comprueba servicio y permisos en Android. En Chrome delega en la API del navegador. Ajusta aquí precisión o tiempo de espera.
+• lib/views/registro_inspeccion_view.dart. guardar coordina la validación visual y el envío. obtenerUbicacion modifica exclusivamente los datos del formulario. lib/views/detalle_inspeccion_view.dart presenta la confirmación de resolución.
+• lib/viewmodels/inspeccion_viewmodel.dart. cargar, registrar y resolver coordinan acceso a datos. _guardar controla solicitudes simultáneas y publica cambios confirmados.
+• lib/app.dart. FrioTrackApp define tema e idioma. NavegacionFrio selecciona barra inferior o lateral según ancho. Cambia el umbral aquí. En lib/widgets/componentes.dart puedes modificar TarjetaInspeccion o EstadoTermico para afectar varias pantallas.
+
+METODOLOGÍA ITERATIVA E INCREMENTAL
+1. Se verificó el SDK y se generó la estructura Android/web.
+2. Se modelaron categorías, campos, estados y validaciones.
+3. Se incorporaron persistencia y geolocalización puntual.
+4. Se conectaron formulario, historial, detalle, tablero e información.
+5. Se prepararon y ejecutaron verificaciones. Consulta RUBRICA_VERIFICACION.md para los resultados y los límites de la evidencia.
+6. Se documentó el flujo y se prepararon actividades de defensa. La distribución de temas es una propuesta para el ensayo.
+
+IDENTIFICACIÓN DEFINITIVA
+Acuerden las iniciales de los tres integrantes. Incorpórenlas a nombreApp en lib/app.dart, a android:label en android/app/src/main/AndroidManifest.xml y al título en web/index.html. Cambien name y short_name en web/manifest.json, el título apple-mobile-web-app-title en index.html y los nombres pendientes en lib/views/informacion_view.dart, README y este manual.
+Para el paquete Android, elijan un identificador válido con letras minúsculas que incluya dominio e iniciales. En android/app/build.gradle.kts cambien namespace y applicationId. Muevan MainActivity.kt dentro de android/app/src/main/kotlin siguiendo cada segmento del nuevo paquete y actualicen su declaración package. MainActivity está referenciada como .MainActivity en el manifest. Un nuevo applicationId crea otra instalación e historial en Android.
+El identificador Dart de pubspec.yaml se usa en los imports package:friotrack/. Si también cambian ese identificador, actualicen todos esos imports y ejecuten flutter pub get. Después ejecuten flutter analyze, flutter test y recompilen ambas plataformas.
+
+COMPARTIR
+Antes de publicar, revisen git status e incluyan solo los archivos del proyecto. Se excluyen build, credenciales y configuración local. Si el repositorio aún no tiene commit, desde su raíz:
+  git add .
+  git diff --cached --stat
+  git commit -m "Implementar FrioTrack para Android y web"
+Con autorización del equipo y gh instalado y autenticado:
+  gh repo create NOMBRE_REPO --public --source . --remote origin --push
+Alternativa: creen un repositorio vacío desde GitHub, luego git remote add origin URL_REAL y git push -u origin main.
+Para GitHub Pages, sustituyan NOMBRE_REPO por el nombre exacto:
+  flutter build web --release --no-web-resources-cdn --base-href /NOMBRE_REPO/
+Publiquen el contenido de build/web en la raíz de la rama configurada para Pages, con un archivo .nojekyll. Revisen la URL HTTPS y el permiso de ubicación. Para distribuir el APK, adjunten el archivo a una Release del repositorio. Las coordenadas y los datos de prueba permanecen en el dispositivo.

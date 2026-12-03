@@ -1,0 +1,67 @@
+FRIOTRACK · GUÍA DE DEFENSA INDIVIDUAL Y DEMOSTRACIÓN GRUPAL
+
+Antes de entrar, abran Chrome con la versión local, preparen el APK y revisen la matriz de verificación. Identifiquen como tales los datos inventados del ensayo. Usen un lote ficticio sin nombres personales. Si no pueden compartir ubicación, muestren que el registro puede guardarse sin ella.
+
+GUION · 9 MINUTOS Y 30 SEGUNDOS
+0:00–1:10 · Integrante 1. Presenta el problema de FrioLog Bolivia. Señala cómo un lote fuera de rango exige seguimiento y cómo se mide la conformidad de origen en Inicio.
+1:10–3:25 · Integrante 2. Abre Nueva inspección. Intenta guardar con campos vacíos. Registra DEMO-01, Leche, Lácteos y Turno A. Introduce 4 °C y después 8 °C. Explica el cambio de clasificación sin guardar la primera lectura.
+3:25–4:35 · Integrante 3. Pulsa Obtener ubicación actual. Explica el permiso y el resultado real. Guarda la inspección. Muestra cómo funciona si faltan coordenadas.
+4:35–6:15 · Integrante 2. Busca DEMO-01 en el historial, filtra las pendientes, abre el detalle, documenta una acción y confirma. Quita el filtro de pendientes para volver a verla como resuelta.
+6:15–7:30 · Integrante 1. Contrasta el estado resuelto con la lectura original de 8 °C. Revisa el tablero y explica por qué la conformidad inicial permanece igual.
+7:30–8:35 · Integrante 3. Recarga Chrome en el mismo origen. Si tienen el teléfono preparado, repitan un control breve y muestren la barra inferior. Cada instalación tiene sus datos. Utilicen únicamente evidencia de la plataforma realmente ejecutada.
+8:35–9:30 · Los tres. Sigan una llamada desde la vista al repositorio y mencionen una prueba por regla. Reserven los últimos 30 segundos para cualquier demora.
+Reparto sugerido para estudiar. Cada integrante debe poder explicar el flujo entero y modificar una pieza distinta de su tema principal.
+
+PREGUNTAS PARA EL DOCENTE Y RESPUESTAS DE REFERENCIA
+
+1. ¿Qué decisión permite tomar el producto? Identificar lotes fuera del rango académico y documentar la respuesta del operario.
+2. ¿De dónde sale la temperatura? De un termómetro externo. El operario transcribe la medición.
+3. ¿Qué ocurre con lácteos a 4 °C? Es conforme. clasificar usa comparaciones inclusivas con mínimo y máximo.
+4. ¿Y a −0,1 °C? Para lácteos queda pendiente porque es inferior al mínimo. Sigue siendo una lectura válida dentro del rango general de captura.
+5. ¿Se acepta congelado a −18 °C? Sí y es conforme. A −17,9 °C abre incidencia.
+6. ¿Por qué hay dos intervalos? −60 a 60 limita entradas admisibles; cada categoría clasifica una entrada admisible.
+7. ¿Qué pasa con 1,5 y NaN? leerTemperatura normaliza la coma. validarTemperatura exige un número finito y rechaza NaN.
+8. ¿Dónde se verifica el formulario? La GlobalKey accede a FormState.validate. Cada campo obligatorio tiene un validador.
+9. ¿Se puede saltar RN-02 llamando al modelo? registrar vuelve a exigir campos, categoría y límites incluso desde una prueba sin interfaz.
+10. ¿Cuándo se toma la hora? El formulario toma la del control al abrirse. La resolución obtiene otra fecha al confirmar el cambio.
+11. ¿Por qué resolución y conformidad son estados distintos? El cierre describe la intervención. La desviación original sigue contando en el denominador del porcentaje.
+12. ¿Qué evita una resolución incompleta? El formulario exige texto y el modelo comprueba que la acción recortada tenga contenido y el estado sea pendiente.
+13. ¿Qué conserva resolver? Devuelve una nueva instancia con la misma identificación, lote, medición, operario, observaciones, ubicación y fecha del control.
+14. ¿Cómo llega un registro a la pantalla? El repositorio lee JSON, el ViewModel expone registros y la vista los consume mediante context.watch.
+15. ¿Para qué sirve Provider? Proporciona una instancia compartida del ViewModel desde main.dart al árbol de widgets.
+16. ¿Qué diferencia hay entre read y watch? read obtiene el objeto para una operación puntual; watch vuelve a construir al recibir notificaciones.
+17. ¿Qué evita un guardado visual falso? _guardar publica los cambios después de esperar la escritura del repositorio. La vista muestra el éxito tras completar el Future.
+18. ¿Cómo evita un doble guardado? enviando se activa antes de esperar y deshabilita el botón. El ViewModel también protege la escritura con guardando.
+19. ¿Qué indica un Future? Que un resultado o error estará disponible posteriormente. await reanuda la función cuando se resuelve.
+20. ¿Qué se almacena exactamente? Una lista de objetos JSON con identificadores estables, enums por nombre y fechas ISO, dentro de una preferencia.
+21. ¿Por qué se eligió SharedPreferences? Simplifica la instalación y sirve para este volumen académico. La colección completa se reescribe en cada cambio. Una base de datos sería más apropiada para gran volumen y consultas concurrentes.
+22. ¿Por qué se descartó un backend? El alcance privilegia captura local sin cuentas ni infraestructura externa. La sincronización entre operadores requeriría otro diseño.
+23. ¿Qué ocurre con JSON dañado? La carga muestra un error y un botón para reintentar. El ViewModel bloquea escrituras para proteger los datos.
+24. ¿Qué ocurre al desinstalar o borrar almacenamiento del sitio? Se puede perder el historial local. No hay copia remota.
+25. ¿Cómo se pide ubicación en Android? El manifest declara permisos en primer plano, el servicio comprueba disponibilidad y solicita permiso en tiempo de ejecución.
+26. ¿Qué significa permiso denegado permanentemente? La aplicación indica que el operador puede habilitarlo en Ajustes. La captura térmica sigue disponible.
+27. ¿Qué cambia en Chrome? El navegador controla el permiso por sitio y necesita un contexto seguro, como HTTPS o localhost. El servicio pide la posición cuando el usuario pulsa el botón.
+28. ¿Se necesita conocer la ubicación para inspeccionar? Es opcional. latitud y longitud se guardan juntas o quedan en null.
+29. ¿Por qué una vista Stateful en el formulario? La categoría, el valor introducido, el estado del permiso y el envío cambian durante la edición.
+30. ¿Por qué Inicio puede ser Stateless? Lee del ViewModel y calcula sus indicadores al reconstruirse. No conserva campos editables.
+31. ¿Cómo cambia la navegación según el ancho? LayoutBuilder usa NavigationRail desde 820 píxeles lógicos y NavigationBar por debajo. Navigator abre formulario y detalle.
+32. ¿Cómo se combinan los filtros? historial_view.dart exige que coincidan categoría, estado y al menos uno de los campos de búsqueda.
+33. ¿Las pruebas en memoria acreditan un teléfono? Verifican lógica y serialización con almacenamiento simulado. La evidencia de instalación y permisos en un teléfono se obtiene en ese dispositivo.
+34. ¿Por qué se descartó una lista de tareas? El flujo tiene inspección inmutable, clasificación por categoría y cierre trazable con fecha y medida.
+35. ¿Se recalcula el estado histórico al cambiar los límites? fromJson recupera el estado guardado. El detalle presenta el rango configurado actualmente. Una auditoría de rangos históricos exigiría guardar una copia de esos límites en cada inspección.
+
+EJERCICIOS DE MODIFICACIÓN EN VIVO
+Trabajen en una copia o rama de práctica. Para cada ejercicio expliquen el cambio, predigan qué ocurrirá y compruébenlo.
+
+1. En lib/models/categoria_alimento.dart, CategoriaAlimento.lacteos, cambia el máximo de 4 a 5. Prueba con 4,5 y restablece el valor después del ensayo.
+2. En la misma enumeración agrega “Pescado refrigerado” con límites académicos acordados para el ejercicio. Comprueba el selector, la información y el filtro.
+3. En lib/utils/reglas_termicas.dart, validarTemperatura, cambia el máximo de captura a 50. Actualiza texto de ayuda y pruebas. Comprueba 50 y 50,1.
+4. En lib/models/inspeccion_termica.dart, resolver, exige al menos ocho caracteres de acción. Refleja el criterio en el validador del detalle y añade una prueba con siete.
+5. En lib/views/inicio_view.dart, InicioView.build, cambia take(3) para mostrar cinco inspecciones. Comprueba con seis lotes.
+6. En lib/app.dart, _NavegacionFrioState.build, cambia el umbral lateral. Arrastra el borde de Chrome y revisa ambos lados del nuevo umbral.
+7. En lib/views/historial_view.dart, _HistorialViewState.build, incluye observaciones en los campos buscables. Guarda un registro con una palabra que solo aparezca allí y encuéntralo.
+8. En lib/widgets/componentes.dart, TarjetaInspeccion.build, muestra el operario debajo de la categoría. Comprueba ambas listas con una pantalla estrecha.
+9. En lib/services/ubicacion_service.dart, obtener, cambia el tiempo máximo a diez segundos. Explica qué mensaje aparecerá si expira y cómo se guarda sin coordenadas.
+10. En lib/widgets/componentes.dart, fechaLocal, incorpora segundos. Verifica que cambia la presentación y que el JSON sigue conservando la fecha completa.
+11. En lib/views/inicio_view.dart, InicioView.build, muestra un decimal en el porcentaje. Crea tres controles, uno conforme, y observa 33,3 % o su equivalente con punto.
+12. En test/reglas_test.dart, añade una prueba que rechace una coordenada sin la otra. Ejecuta flutter test test/reglas_test.dart y señala la validación responsable en registrar.
